@@ -1,3 +1,4 @@
+import { usePostHog } from "@posthog/react";
 import { Link } from "@tanstack/react-router";
 import {
   BellIcon,
@@ -6,6 +7,7 @@ import {
   ListIcon,
   UserIcon,
 } from "lucide-react";
+import type { MouseEvent } from "react";
 
 import {
   SidebarGroup,
@@ -21,6 +23,7 @@ export function NavMain({
 }: {
   user: User & { organisation: Organisation };
 }) {
+  const posthog = usePostHog();
   const isAdmin = isAdminRole(user.role);
 
   // Include the org name in the mailto subject so support can identify the
@@ -28,6 +31,25 @@ export function NavMain({
   const helpHref = `mailto:help@energy-i.ai?subject=${encodeURIComponent(
     `Energy-i Support — ${user.organisation.name}`,
   )}`;
+
+  function openHelp(event: MouseEvent<HTMLAnchorElement>) {
+    const conversations = posthog?.config.token
+      ? posthog.conversations
+      : undefined;
+    const reason = conversations?.getUnavailableReason();
+
+    if (
+      conversations &&
+      (reason === null ||
+        reason === "remote_config_pending" ||
+        reason === "initializing")
+    ) {
+      event.preventDefault();
+      conversations.open();
+    } else {
+      console.warn("PostHog chat unavailable; falling back to email.", reason);
+    }
+  }
 
   return (
     <SidebarGroup>
@@ -69,7 +91,7 @@ export function NavMain({
           ) : null}
           <SidebarMenuItem>
             <SidebarMenuButton asChild>
-              <a href={helpHref}>
+              <a href={helpHref} onClick={openHelp}>
                 <LifeBuoyIcon />
                 <span>Help</span>
               </a>

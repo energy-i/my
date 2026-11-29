@@ -21,6 +21,10 @@ cookies stay on the web-app host:
 In production, set `VITE_API_BASE_URL` to the API's public URL. The API must
 send CORS headers and allow cross-site cookies.
 
+The sidebar Help link opens PostHog Conversations when enabled for the project
+configured by `VITE_PUBLIC_POSTHOG_PROJECT_TOKEN`. If chat is unavailable, the
+link opens a support email instead.
+
 ## Getting started
 
 1. Start the platform API (see `apps/api/README.md`).
