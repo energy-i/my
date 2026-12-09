@@ -48,6 +48,13 @@ and query caching. Alert updates and sign-out requests are intercepted by MSW;
 no platform API or signed-in session is needed, and these actions do not modify
 real data. Date-range and pagination stories update interactively.
 
+The Dashboard stories preview the full dashboard content with sample data,
+including onboarding, no-alerts, locked-alerts and missing-site-metrics states.
+The dashboard route handles data fetching and passes the results to the component.
+The locked-alerts state shows a non-interactive sample with a fade-out overlay above its upgrade
+message; organisations with Optimise access and no active alerts keep the normal
+empty state.
+
 The map stories use `VITE_GOOGLE_MAPS_API_KEY` from your local `.env`, just like
 the app. Without a key, they show the component's configuration message. With a
 key, allow `localhost:6006` as a referrer and use an internet connection.
