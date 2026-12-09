@@ -10,6 +10,8 @@ const eslintConfig = [
   {
     ignores: [
       "dist/**",
+      "storybook-static/**",
+      ".storybook/public/**",
       "build/**",
       "coverage/**",
       "node_modules/**",

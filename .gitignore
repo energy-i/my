@@ -15,6 +15,7 @@
 
 # vite
 /dist
+/storybook-static
 
 # production
 /build
