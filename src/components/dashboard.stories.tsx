@@ -52,6 +52,20 @@ export const NoSites: Story = {
 
 export const NoAlerts: Story = {
   args: { alerts: [] },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByText(
+        "No active alerts. Nothing needs your attention right now.",
+      ),
+    ).toBeVisible();
+    await expect(
+      canvas.queryByText(/Alerts is an Optimise-tier feature/),
+    ).not.toBeInTheDocument();
+    await expect(
+      canvas.queryByText("Sample: Unusually high overnight consumption"),
+    ).not.toBeInTheDocument();
+  },
 };
 
 export const AlertsLocked: Story = {
@@ -68,6 +82,11 @@ export const AlertsLocked: Story = {
     await expect(
       canvas.queryByRole("button", { name: "Snooze" }),
     ).not.toBeInTheDocument();
+    const preview = canvas
+      .getByText("Sample: Unusually high overnight consumption")
+      .closest("[inert]");
+    await expect(preview).toHaveAttribute("aria-hidden", "true");
+    await expect(canvas.getAllByRole("alert")).toHaveLength(1);
   },
 };
 

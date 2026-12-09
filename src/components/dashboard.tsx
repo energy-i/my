@@ -5,12 +5,14 @@ import {
   ListIcon,
   LockIcon,
   RulerIcon,
+  TriangleAlertIcon,
   ZapIcon,
 } from "lucide-react";
 import type * as React from "react";
 
 import { AlertsList } from "@/components/alerts-list";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -186,14 +188,34 @@ export function Dashboard({ sites, alerts, hasAlertsAccess }: DashboardProps) {
                   </Alert>
                 )
               ) : (
-                <Alert>
-                  <LockIcon />
-                  <AlertDescription>
-                    Alerts is an Optimise-tier feature. Upgrade any site to the
-                    Optimise tier to start receiving alerts, opportunities, and
-                    insights.
-                  </AlertDescription>
-                </Alert>
+                <div className="space-y-3">
+                  <div
+                    aria-hidden="true"
+                    inert
+                    className="pointer-events-none relative overflow-hidden rounded-lg p-1 select-none"
+                  >
+                    <Alert variant="destructive">
+                      <TriangleAlertIcon />
+                      <AlertTitle className="flex flex-wrap items-center gap-2">
+                        Sample: Unusually high overnight consumption
+                        <Badge variant="destructive">Alert</Badge>
+                      </AlertTitle>
+                      <AlertDescription>
+                        Electricity usage was 24% above the typical overnight
+                        level.
+                      </AlertDescription>
+                    </Alert>
+                    <div className="absolute inset-0 bg-linear-to-b from-transparent via-background/50 to-background" />
+                  </div>
+                  <Alert className="border-primary/30 bg-primary/10">
+                    <LockIcon />
+                    <AlertTitle>Alerts is an Optimise-tier feature</AlertTitle>
+                    <AlertDescription className="text-foreground">
+                      Upgrade any site to the Optimise tier to start receiving
+                      alerts, opportunities, and insights.
+                    </AlertDescription>
+                  </Alert>
+                </div>
               )}
             </section>
 
