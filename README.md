@@ -24,6 +24,10 @@ send CORS headers and allow cross-site cookies.
 The sidebar Help link opens PostHog Conversations when enabled for the project
 configured by `VITE_PUBLIC_POSTHOG_PROJECT_TOKEN`. If chat is unavailable, the
 link opens a support email instead.
+The dashboard's locked-alerts notice includes a "Speak to us" button
+that opens the same chat and sends an Optimise upgrade enquiry. If chat is
+unavailable, it opens a support email with the enquiry prefilled instead.
+The button label stays the same, and failed sends show an error in the app.
 
 ## Getting started
 
@@ -43,8 +47,11 @@ Run `npm run storybook` and open [http://localhost:6006](http://localhost:6006).
 Stories live alongside every component in `src/components`, excluding the
 `ui` primitives. Add a colocated `*.stories.tsx` file for new app components.
 
-Storybook loads the app's Tailwind styles and provides isolated in-memory routing
-and query caching. Alert updates and sign-out requests are intercepted by MSW;
+Storybook loads the app's Tailwind styles and self-hosted Montserrat Variable
+font from `@fontsource-variable/montserrat`, and provides isolated in-memory
+routing and query caching. The app and Storybook share the same font files
+(weights 100–900), with no requests to Google Fonts.
+Alert updates and sign-out requests are intercepted by MSW;
 no platform API or signed-in session is needed, and these actions do not modify
 real data. Date-range and pagination stories update interactively.
 

@@ -1,3 +1,4 @@
+import { usePostHog } from "@posthog/react";
 import { Link } from "@tanstack/react-router";
 import {
   BellIcon,
@@ -9,6 +10,7 @@ import {
   ZapIcon,
 } from "lucide-react";
 import type * as React from "react";
+import { toast } from "sonner";
 
 import { AlertsList } from "@/components/alerts-list";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -57,6 +59,12 @@ const ALERT_PRIORITY: Record<AlertType, number> = {
 const PRIORITY_ALERTS_LIMIT = 5;
 const TOP_SITES_LIMIT = 5;
 
+const UPGRADE_MESSAGE =
+  "Hi, I'd like to upgrade to the Optimise tier to unlock alerts, opportunities, and insights.";
+const UPGRADE_EMAIL_HREF = `mailto:help@energy-i.ai?subject=${encodeURIComponent(
+  "Energy-i Optimise upgrade",
+)}&body=${encodeURIComponent(UPGRADE_MESSAGE)}`;
+
 type DashboardProps = {
   sites: Site[];
   alerts: SiteAlertWithSite[];
@@ -64,6 +72,33 @@ type DashboardProps = {
 };
 
 export function Dashboard({ sites, alerts, hasAlertsAccess }: DashboardProps) {
+  const posthog = usePostHog();
+
+  async function handleUpgrade() {
+    const conversations = posthog?.config.token
+      ? posthog.conversations
+      : undefined;
+    if (!conversations?.isAvailable()) {
+      console.warn(
+        "PostHog chat unavailable; falling back to email.",
+        conversations?.getUnavailableReason(),
+      );
+      window.location.assign(UPGRADE_EMAIL_HREF);
+      return;
+    }
+    conversations.open();
+    try {
+      const response = await conversations.sendMessage(UPGRADE_MESSAGE);
+      if (!response)
+        throw new Error("Support chat did not accept the message.");
+    } catch (error) {
+      console.error("Failed to send upgrade enquiry.", error);
+      toast.error("We couldn't send your upgrade enquiry.", {
+        description: "Please try again in the chat.",
+      });
+    }
+  }
+
   const hasSites = sites.length > 0;
   const totalArea = sites.reduce((sum, s) => sum + (s.area ?? 0), 0);
   const totalEac = sites.reduce((sum, s) => sum + (s.eac ?? 0), 0);
@@ -211,8 +246,13 @@ export function Dashboard({ sites, alerts, hasAlertsAccess }: DashboardProps) {
                     <LockIcon />
                     <AlertTitle>Alerts is an Optimise-tier feature</AlertTitle>
                     <AlertDescription className="text-foreground">
-                      Upgrade any site to the Optimise tier to start receiving
-                      alerts, opportunities, and insights.
+                      <p>
+                        Upgrade any site to the Optimise tier to start receiving
+                        alerts, opportunities, and insights.
+                      </p>
+                      <Button type="button" size="sm" onClick={handleUpgrade}>
+                        Speak to us
+                      </Button>
                     </AlertDescription>
                   </Alert>
                 </div>
