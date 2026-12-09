@@ -70,7 +70,7 @@ function ResetPasswordPage() {
 
   if (!token) {
     return (
-      <div className="flex min-h-svh flex-col items-center justify-center bg-muted p-6 md:p-10">
+      <main className="flex min-h-svh flex-col items-center justify-center bg-muted p-6 md:p-10">
         <div className="w-full max-w-sm">
           <Card className="overflow-hidden p-0">
             <CardContent className="p-6 md:p-8">
@@ -89,12 +89,12 @@ function ResetPasswordPage() {
             </CardContent>
           </Card>
         </div>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center bg-muted p-6 md:p-10">
+    <main className="flex min-h-svh flex-col items-center justify-center bg-muted p-6 md:p-10">
       <div className="w-full max-w-sm md:max-w-4xl">
         <div className="flex flex-col gap-6">
           <Card className="overflow-hidden p-0">
@@ -177,6 +177,6 @@ function ResetPasswordPage() {
           </Card>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
