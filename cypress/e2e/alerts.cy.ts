@@ -21,6 +21,15 @@ const alerts = [
   },
   {
     ...baseAlert,
+    id: "opportunity",
+    title: "Reduce overnight consumption",
+    type: "OPPORTUNITY",
+    status: "ACTIVE",
+    snoozedUntil: null,
+    resolvedAt: null,
+  },
+  {
+    ...baseAlert,
     id: "snoozed",
     title: "Snoozed consumption alert",
     status: "ACTIVE",
@@ -37,7 +46,7 @@ const alerts = [
   },
 ];
 
-describe("Alerts - lifecycle views", () => {
+describe("Alerts - lifecycle and type filters", () => {
   beforeEach(() => {
     cy.intercept("GET", "**/api/organisation", {
       organisation: {
@@ -54,9 +63,11 @@ describe("Alerts - lifecycle views", () => {
       const query = new URL(req.url).searchParams;
       const status = query.get("status") ?? "ACTIVE";
       const snoozedOnly = query.get("snoozedOnly") === "true";
+      const types = query.get("type")?.split(",") ?? [];
       const filtered = alerts.filter(
         (alert) =>
           alert.status === status &&
+          (types.length === 0 || types.includes(alert.type)) &&
           (status === "RESOLVED" ||
             (snoozedOnly
               ? alert.snoozedUntil !== null
@@ -77,6 +88,11 @@ describe("Alerts - lifecycle views", () => {
   it("switches between active, snoozed and resolved alerts and shows the resolved badge", () => {
     cy.visit("/alerts");
     cy.wait("@alerts");
+    cy.contains('[role="tab"]', /^All$/).should(
+      "have.attr",
+      "aria-selected",
+      "true",
+    );
     cy.contains('[role="alert"]', "Active consumption alert").should(
       "be.visible",
     );
@@ -105,6 +121,46 @@ describe("Alerts - lifecycle views", () => {
       "be.visible",
     );
     cy.contains("Consumption returned to normal").should("not.exist");
+  });
+
+  it("selects only one type, resets pagination, and clears the filter with All", () => {
+    cy.visit("/alerts?type=%5B%22ALERT%22%2C%22INSIGHT%22%5D&page=2");
+    cy.wait("@alerts").then(({ request }) => {
+      expect(new URL(request.url).searchParams.getAll("type")).to.deep.equal([
+        "ALERT",
+      ]);
+    });
+    cy.contains('[role="tab"]', /^Alerts$/).should(
+      "have.attr",
+      "aria-selected",
+      "true",
+    );
+
+    cy.contains('[role="tab"]', /^Opportunities$/).click();
+    cy.wait("@alerts").then(({ request }) => {
+      const query = new URL(request.url).searchParams;
+      expect(query.getAll("type")).to.deep.equal(["OPPORTUNITY"]);
+      expect(query.get("page")).to.equal("1");
+    });
+    cy.get('[aria-label="Filter by type"] [aria-selected="true"]').should(
+      "have.text",
+      "Opportunities",
+    );
+    cy.contains('[role="alert"]', "Reduce overnight consumption").should(
+      "be.visible",
+    );
+    cy.contains("Active consumption alert").should("not.exist");
+
+    cy.contains('[role="tab"]', /^All$/).click();
+    cy.wait("@alerts").then(({ request }) => {
+      expect(new URL(request.url).searchParams.has("type")).to.equal(false);
+    });
+    cy.contains('[role="alert"]', "Active consumption alert").should(
+      "be.visible",
+    );
+    cy.contains('[role="alert"]', "Reduce overnight consumption").should(
+      "be.visible",
+    );
   });
 
   it("supports a resolved deep link and resets pagination while preserving the type filter", () => {

@@ -24,7 +24,6 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { getAlerts } from "@/lib/api";
 import { getOrganisation } from "@/lib/api";
 import { queryKeys } from "@/lib/query-keys";
@@ -37,6 +36,7 @@ const ALERT_TYPES = [
   "OPPORTUNITY",
   "INSIGHT",
 ] as const satisfies readonly AlertType[];
+const alertTypeSchema = z.enum(ALERT_TYPES);
 
 const TYPE_FILTERS: {
   value: AlertType;
@@ -50,7 +50,11 @@ const TYPE_FILTERS: {
 
 const searchSchema = z.object({
   view: z.enum(["active", "snoozed", "resolved"]).catch("active"),
-  type: z.array(z.enum(ALERT_TYPES)).catch([]).optional(),
+  type: z
+    .array(alertTypeSchema)
+    .catch([])
+    .transform((types) => types.slice(0, 1))
+    .optional(),
   page: z.coerce.number().int().min(1).catch(1).optional(),
 });
 
@@ -110,10 +114,8 @@ function AlertsPage() {
     });
   };
 
-  const handleTypeChange = (values: string[]) => {
-    const next = values.filter((v): v is AlertType =>
-      (ALERT_TYPES as readonly string[]).includes(v),
-    );
+  const handleTypeChange = (value: string) => {
+    const next = value === "all" ? [] : [alertTypeSchema.parse(value)];
     if (posthog) {
       posthog.capture("alerts_filter_changed", {
         filter_types: next,
@@ -160,22 +162,24 @@ function AlertsPage() {
         {hasAlertsAccess ? (
           <>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <ToggleGroup
-                type="multiple"
-                variant="outline"
-                size="sm"
-                spacing={0}
-                value={type}
+              <Tabs
+                value={type[0] ?? "all"}
                 onValueChange={handleTypeChange}
-                aria-label="Filter by type"
+                className="w-fit"
               >
-                {TYPE_FILTERS.map(({ value, label, Icon }) => (
-                  <ToggleGroupItem key={value} value={value} aria-label={label}>
-                    <Icon className="size-3.5" />
-                    {label}
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
+                <TabsList aria-label="Filter by type">
+                  <TabsTrigger value="all">All</TabsTrigger>
+                  {TYPE_FILTERS.map(({ value, label, Icon }) => (
+                    <TabsTrigger key={value} value={value}>
+                      <Icon
+                        aria-hidden="true"
+                        className="hidden size-3.5 sm:block"
+                      />
+                      {label}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+              </Tabs>
 
               <Tabs
                 value={view}
