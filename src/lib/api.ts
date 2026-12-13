@@ -183,6 +183,7 @@ export async function getSiteAlerts(
 
 export async function getAlerts(
   params: {
+    status?: "ACTIVE" | "RESOLVED";
     includeSnoozed?: boolean;
     includeDismissed?: boolean;
     snoozedOnly?: boolean;
@@ -192,6 +193,7 @@ export async function getAlerts(
   } = {},
 ): Promise<PaginatedAlerts> {
   const search = new URLSearchParams();
+  if (params.status) search.set("status", params.status);
   if (params.includeSnoozed) search.set("includeSnoozed", "true");
   if (params.includeDismissed) search.set("includeDismissed", "true");
   if (params.snoozedOnly) search.set("snoozedOnly", "true");

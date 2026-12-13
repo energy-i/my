@@ -135,6 +135,8 @@ export type SiteAlert = {
   title: string;
   description: string;
   type: AlertType;
+  status: "ACTIVE" | "RESOLVED" | "DISMISSED";
+  resolvedAt: string | null;
   snoozedUntil: string | null;
   dismissedAt: string | null;
   createdAt: string;

@@ -195,6 +195,9 @@ export function AlertsList({ alerts }: { alerts: AlertItem[] }) {
             <AlertTitle className="flex flex-wrap items-center gap-2">
               {alert.title}
               <Badge variant={meta.badgeVariant}>{meta.label}</Badge>
+              {alert.status === "RESOLVED" ? (
+                <Badge variant="secondary">Resolved</Badge>
+              ) : null}
               <time
                 dateTime={alert.createdAt}
                 title={formatAbsolute(alert.createdAt)}

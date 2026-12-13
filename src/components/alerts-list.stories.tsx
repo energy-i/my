@@ -31,6 +31,22 @@ export const PerSite: Story = {
   },
 };
 
+export const Resolved: Story = {
+  args: {
+    alerts: [
+      {
+        ...alerts[0],
+        status: "RESOLVED",
+        resolvedAt: new Date().toISOString(),
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Resolved")).toBeVisible();
+  },
+};
+
 export const Empty: Story = { args: { alerts: [] } };
 
 export const Snooze: Story = {

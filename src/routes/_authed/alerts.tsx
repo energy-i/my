@@ -49,7 +49,7 @@ const TYPE_FILTERS: {
 ];
 
 const searchSchema = z.object({
-  view: z.enum(["active", "snoozed"]).catch("active"),
+  view: z.enum(["active", "snoozed", "resolved"]).catch("active"),
   type: z.array(z.enum(ALERT_TYPES)).catch([]).optional(),
   page: z.coerce.number().int().min(1).catch(1).optional(),
 });
@@ -83,6 +83,7 @@ function AlertsPage() {
     }),
     queryFn: () =>
       getAlerts({
+        status: view === "resolved" ? "RESOLVED" : "ACTIVE",
         snoozedOnly: view === "snoozed",
         type: type.length > 0 ? type : undefined,
         page,
@@ -184,6 +185,7 @@ function AlertsPage() {
                 <TabsList>
                   <TabsTrigger value="active">Active</TabsTrigger>
                   <TabsTrigger value="snoozed">Snoozed</TabsTrigger>
+                  <TabsTrigger value="resolved">Resolved</TabsTrigger>
                 </TabsList>
               </Tabs>
             </div>
@@ -192,7 +194,7 @@ function AlertsPage() {
               <Alert>
                 <InfoIcon />
                 <AlertTitle>
-                  No {view === "snoozed" ? "snoozed" : "active"}
+                  No {view}
                   {hasFilter ? " matching" : ""} alerts
                 </AlertTitle>
                 <AlertDescription>
@@ -200,7 +202,9 @@ function AlertsPage() {
                     ? "No alerts match the current type filter."
                     : view === "snoozed"
                       ? "You haven't snoozed any alerts."
-                      : "You have no active alerts, opportunities, or insights."}
+                      : view === "resolved"
+                        ? "You have no resolved alerts, opportunities, or insights."
+                        : "You have no active alerts, opportunities, or insights."}
                 </AlertDescription>
               </Alert>
             ) : (

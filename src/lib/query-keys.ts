@@ -20,7 +20,7 @@ export const queryKeys = {
   areaConsumption: (id: string, range: { from: string; to: string }) =>
     ["areas", id, "consumption", range] as const,
   alerts: (params: {
-    view: "active" | "snoozed";
+    view: "active" | "snoozed" | "resolved";
     page: number;
     pageSize: number;
     type: string[];

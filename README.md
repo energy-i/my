@@ -29,6 +29,11 @@ that opens the same chat and sends an Optimise upgrade enquiry. If chat is
 unavailable, it opens a support email with the enquiry prefilled instead.
 The button label stays the same, and failed sends show an error in the app.
 
+The Alerts page has Active, Snoozed and Resolved views. The Resolved view lists
+resolved detections regardless of snooze timestamps, and alert cards show a
+Resolved badge. Resolved alerts are excluded from the default dashboard and
+site alert listings and counts.
+
 ## Getting started
 
 1. Start the platform API (see `apps/api/README.md`).
